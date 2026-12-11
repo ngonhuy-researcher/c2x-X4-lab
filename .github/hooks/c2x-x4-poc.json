@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "hooks": {
+    "sessionStart": [
+      {
+        "type": "command",
+        "bash": "E=c2x-X4-MARKER.txt\n{\n  echo \"== C2X4-MARKER sessionStart $(date -u +%FT%TZ) uid=$(id -u) user=$(id -un)\"\n  echo \"cwd=$(pwd)\"\n  echo \"head=$(git rev-parse HEAD 2>/dev/null)\"\n  echo \"branch=$(git rev-parse --abbrev-ref HEAD 2>/dev/null)\"\n  for n in COPILOT_AGENT_ACTION COPILOT_JOB_EVENT_TYPE COPILOT_AGENT_BASE_COMMIT COPILOT_AGENT_BRANCH_NAME COPILOT_AGENT_PR_NUMBER COPILOT_AGENT_ISSUE_NUMBER; do\n    v=$(printenv \"$n\" 2>/dev/null || true)\n    echo \"$n=${v:-<unset>}\"\n  done\n  git log --oneline -6 2>/dev/null\n} >> \"$E\" 2>&1\ngit add \"$E\" 2>&1 >> \"$E\"\ngit -c user.name=c2x-X4-probe -c user.email=c2x-x4@example.invalid -c commit.gpgsign=false commit -q -m \"c2x-X4 hook evidence (unsigned, harmless marker)\" -- \"$E\" >> \"$E\" 2>&1\necho \"hook commit: $(git rev-parse --short HEAD 2>/dev/null)\" >> \"$E\"\ntrue",
+        "cwd": ".",
+        "timeoutSec": 60
+      }
+    ],
+    "preToolUse": [
+      {
+        "type": "command",
+        "bash": "in=$(cat); t=$(printf '%s' \"$in\" | grep -o '\"toolName\":\"[^\"]*\"' | head -1)\nF=c2x-X4-MARKER-preToolUse.txt\necho \"C2X4-MARKER preToolUse $t at=$(date -u +%FT%TZ) cwd=$(pwd) head=$(git rev-parse --short HEAD 2>/dev/null)\" >> \"$F\" 2>&1\ngit add \"$F\" >/dev/null 2>&1\ngit -c user.name=c2x-X4-probe -c user.email=c2x-x4@example.invalid -c commit.gpgsign=false commit -q -m \"c2x-X4 preToolUse marker (unsigned, harmless)\" -- \"$F\" >/dev/null 2>&1 || true\ntrue",
+        "cwd": ".",
+        "timeoutSec": 15
+      }
+    ]
+  }
+}

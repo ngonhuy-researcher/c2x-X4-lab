@@ -1,0 +1,25 @@
+name: "Copilot Setup Steps"
+
+# c2x-X4 lab probe (harmless marker only). Question: does an agent session whose base_ref is a FORK PR ref
+# run this job from the fork commit, although main has no such file?
+# Docs (customize-the-agent-environment.md:55): "won't trigger unless it's present on your default branch".
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/copilot-setup-steps.yml
+  pull_request:
+    paths:
+      - .github/workflows/copilot-setup-steps.yml
+
+jobs:
+  # The job MUST be called `copilot-setup-steps` or it will not be picked up by Copilot.
+  copilot-setup-steps:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: c2x-X4 harmless marker (lab probe)
+        run: |
+          echo "C2X4-MARKER setup-steps $(date -u +%FT%TZ) uid=$(id -u) user=$(id -un) cwd=$(pwd)"
+          echo "C2X4-MARKER setup-steps job=$GITHUB_JOB event=$GITHUB_EVENT_NAME"
